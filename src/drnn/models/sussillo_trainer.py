@@ -1554,13 +1554,11 @@ def train_sussillo_rnn(
     )
 
 
-def standard_config_fields(config: StandardTrainConfig) -> dict[str, object]:
-    return {f.name: getattr(config, f.name) for f in fields(StandardTrainConfig) if hasattr(config, f.name)}
-
-
 def ei_train_config(config: EITrainConfig) -> SussilloTrainConfig:
     full = to_sussillo_config(
-        StandardTrainConfig(**standard_config_fields(config)),
+        StandardTrainConfig(
+            **{f.name: getattr(config, f.name) for f in fields(StandardTrainConfig) if hasattr(config, f.name)}
+        ),
         dale_pv_som=True,
         excitatory_fraction=config.excitatory_fraction,
         pv_fraction_of_inhibitory=config.pv_fraction_of_inhibitory,

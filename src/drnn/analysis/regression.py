@@ -903,15 +903,6 @@ def save_regression_perm(reg: dict[str, Any], npz_path: Path | str) -> Path:
     return save_npz(npz_path, **arrays)
 
 
-def save_regression_results(reg: dict[str, Any], npz_path: Path | str) -> Path:
-    """Persist observed fits; write permutation nulls to a sibling NPZ if present."""
-    fits_path = save_regression_fits(reg, npz_path)
-    perm_fits = reg.get("perm_fits")
-    if perm_fits is not None:
-        save_regression_perm(reg, _perm_sibling_path(fits_path))
-    return fits_path
-
-
 
 def run_permutation_onfr(
     prep: RegressionPrep,

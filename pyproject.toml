@@ -28,5 +28,4 @@ where = ["src"]
 dev = [
     "ipykernel",
     "jupyter",
-    "pytest",
 ]

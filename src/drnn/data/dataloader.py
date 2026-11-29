@@ -102,7 +102,7 @@ def _assert_theta21_matches_mov_dir2(df: pd.DataFrame) -> None:
         if pd.isna(row["theta21"]) or int(row["theta21"]) != expected:
             raise ValueError(
                 f"condition {cid}: theta21={row['theta21']} != MovDir2={expected}. "
-                "Run: uv run python b_train_scripts/c_run_checks/generate_condition_map.py "
+                "Run: uv run python b_train_scripts/generate_datasets.py "
                 "(or: from drnn.data.generation import generate_condition_map; generate_condition_map())"
             )
 

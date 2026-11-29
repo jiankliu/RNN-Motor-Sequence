@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bar chart of block-wise ΔJ effects on prep H₂ from ``h_run_block_delta_h2.py``."""
+"""Bar chart of block-wise ΔJ effects on prep H₂ from JSON under ``fig7_ei/data/``."""
 
 from __future__ import annotations
 

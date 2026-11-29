@@ -32,6 +32,22 @@ artifacts/
 *.npy
 *.npz
 *.log
+!c_outputs/velocity_cue_short_until_go/
+!c_outputs/velocity_cue_short_until_go/seed_0044/
+!c_outputs/velocity_cue_short_until_go/seed_0044/best_velocity_cue_short_until_go.pth
+!c_outputs/velocity_cue_short_until_go/seed_0044/best_cca.pth
+!c_outputs/velocity_pca_short_until_go/
+!c_outputs/velocity_pca_short_until_go/seed_0044/
+!c_outputs/velocity_pca_short_until_go/seed_0044/best_velocity_pca_short_until_go.pth
+!c_outputs/velocity_pca_short_until_go/seed_0044/best_cca.pth
+!c_outputs/velocity_cue_ei_short_until_go/
+!c_outputs/velocity_cue_ei_short_until_go/seed_0044/
+!c_outputs/velocity_cue_ei_short_until_go/seed_0044/best_velocity_cue_ei_short_until_go.pth
+!c_outputs/velocity_cue_ei_short_until_go/seed_0044/best_cca.pth
+!c_outputs/velocity_pca_ei_short_until_go/
+!c_outputs/velocity_pca_ei_short_until_go/seed_0044/
+!c_outputs/velocity_pca_ei_short_until_go/seed_0044/best_velocity_pca_ei_short_until_go.pth
+!c_outputs/velocity_pca_ei_short_until_go/seed_0044/best_cca.pth
 
 # Legacy output folders
 output_pictures_analysing_emgmodel/
@@ -50,7 +66,12 @@ runs/
 Double_Reach/
 analysis_reproducibility/
 
-# Intermediate analysis dumps and old experiment copies (regenerate from scripts)
-d_experiments/fig7_ei_disruption/data/
+# Old experiment copies (regenerate from scripts)
 **/archive_scripts/
 **/archive/
+
+# Published repo should not track rendered figures or derived experiment summaries.
+d_experiments/**/*.svg
+d_experiments/**/*.png
+d_experiments/**/data/
+d_experiments/tests/results/

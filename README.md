@@ -18,11 +18,10 @@ uv sync
 
 This creates `.venv`, installs the locked dependencies in `uv.lock`, and installs this package in editable mode. Run commands with `uv run`.
 
-Tests (optional extra):
+Jupyter is optional:
 
 ```bash
 uv sync --group dev
-uv run --group dev pytest
 ```
 
 ## 1. Place the MATLAB files
@@ -37,7 +36,7 @@ a_data/source/NKT_158.mat
 ## 2. Generate derived datasets
 
 ```bash
-uv run python b_train_scripts/c_run_checks/generate_datasets.py
+uv run python b_train_scripts/generate_datasets.py
 ```
 
 This writes:
@@ -51,10 +50,10 @@ This writes:
 Each published model is trained once, at seed 44. A full run is 3000 epochs (EI) or 5000 epochs (standard RNN) and expects a GPU. Checkpoints and logs go to `c_outputs/{tag}/.../seed_0044/`.
 
 ```bash
-bash b_train_scripts/b_train_scripts/run_velocity.sh --arch rnn --input cue
-bash b_train_scripts/b_train_scripts/run_velocity.sh --arch rnn --input pca
-bash b_train_scripts/b_train_scripts/run_velocity.sh --arch ei --input cue
-bash b_train_scripts/b_train_scripts/run_velocity.sh --arch ei --input pca
+bash b_train_scripts/run_velocity.sh --arch rnn --input cue
+bash b_train_scripts/run_velocity.sh --arch rnn --input pca
+bash b_train_scripts/run_velocity.sh --arch ei --input cue
+bash b_train_scripts/run_velocity.sh --arch ei --input pca
 ```
 
 | `--arch` | `--input` | Output tag |
@@ -64,12 +63,12 @@ bash b_train_scripts/b_train_scripts/run_velocity.sh --arch ei --input pca
 | `ei` | `cue` | `velocity_cue_ei_short_until_go` |
 | `ei` | `pca` | `velocity_pca_ei_short_until_go` |
 
-EI cue and EI PCA use different regularization defaults. Those defaults live in `b_train_scripts/b_train_scripts/train_velocity_ei.py`. The standard RNN defaults live in `train_velocity_rnn.py`. The shell passes them through. Override with `ALPHA`, `BETA`, `GAMMA`, `LR`, `EPOCHS`, or `PATIENCE` if you need to.
+EI cue and EI PCA use different regularization defaults. Those defaults live in `b_train_scripts/train_velocity_ei.py`. The standard RNN defaults live in `b_train_scripts/train_velocity_rnn.py`. The shell passes them through. Override with `ALPHA`, `BETA`, `GAMMA`, `LR`, `EPOCHS`, or `PATIENCE` if you need to.
 
 On a Slurm cluster, from the login node:
 
 ```bash
-SLURM_ACCOUNT=your-account bash b_train_scripts/b_train_scripts/submit_velocity.sh --arch ei --input cue
+SLURM_ACCOUNT=your-account bash b_train_scripts/submit_velocity.sh --arch ei --input cue
 ```
 
 ## 4. Checks and figures
@@ -77,12 +76,12 @@ SLURM_ACCOUNT=your-account bash b_train_scripts/b_train_scripts/submit_velocity.
 Roll out one trained seed and write the usual checks (jPCA, tuning, weights, a quick regression):
 
 ```bash
-uv run python b_train_scripts/c_run_checks/pipeline.py \
+uv run python b_train_scripts/pipeline.py \
   --run-dir c_outputs/velocity_cue_ei_short_until_go/<subdir>/seed_0044 \
   --checkpoint both
 ```
 
-`<subdir>` is the hyperparameter folder printed by the training shell (`SUB=...`). Then run the figure scripts. The index of which script writes which figure is [d_experiments/README.md](d_experiments/README.md). EI disruption and dynamical-regime scripts rewrite their JSON under `d_experiments/`; those dumps are not stored in git.
+`<subdir>` is the hyperparameter folder printed by the training shell (`SUB=...`). Figure scripts live in `d_experiments/fig1_schematics` through `d_experiments/fig7_ei`, plus `d_experiments/supp1_histogram` and `d_experiments/supp2_pca_input`. Each script writes its SVG next to itself.
 
 ## Layout
 
@@ -90,18 +89,16 @@ uv run python b_train_scripts/c_run_checks/pipeline.py \
 src/drnn/          package: data, EIRNN, standard RNN, analysis
 b_train_scripts/   generate_datasets.py, training shells, post-train checks
 d_experiments/     figure scripts and SVG outputs
-tests/             unit tests
 ```
 
 ## What git tracks
 
-Source, tests, docs, and figure SVGs are tracked. These are not:
+Source and figure SVGs are tracked. These are not:
 
 | Ignored | Why |
 |---------|-----|
 | `a_data/` | MATLAB files and derived arrays |
 | `c_outputs/` | checkpoints, histories, rollouts |
-| `d_experiments/fig7_ei_disruption/data/` | per-run disruption JSON; regenerate with the fig7 scripts |
 | `*.npz`, `*.pth` | arrays and weights |
 
 ## Methods

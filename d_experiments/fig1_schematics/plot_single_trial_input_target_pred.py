@@ -24,7 +24,7 @@ from drnn.constants import (
     seed_run_dir,
 )
 from drnn.data import build_trial_dataset
-from drnn.data.rates import Rates
+from drnn.data.rnn_dataset import build_trial_dataset_for_tag
 from rnn_input_plots import (
     _plot_emg,
     _plot_input,
@@ -64,12 +64,6 @@ TIME_SCALE_LABEL = "500 ms"
 FIGSIZE = figure_size(2.2, width=5.0)
 FIGSIZE_INPUT_VEL = figure_size(1.32, width=2.3)
 LEGEND_HANDLELENGTH = 0.85
-LEGEND_MAX_NCOL = 3
-
-
-def _legend_ncol(n_items: int) -> int:
-    """Keep legend rows narrow enough for ``FIGSIZE_INPUT_VEL`` SVG export."""
-    return min(max(n_items, 1), LEGEND_MAX_NCOL)
 
 
 def _line_legend_handle(handle: Line2D) -> Line2D:
@@ -147,51 +141,28 @@ def _legend_rows_for_axes(
             label="MO",
         ),
     ]
-    input_y = 1.0 if with_suptitle else 0.99
-    input_row = (
-        [_line_legend_handle(h) for h in input_handles],
-        input_labels,
-        input_y,
-        _legend_ncol(len(input_labels)),
-    )
-    style_event_row = (
-        [_line_legend_handle(h) for h in style_handles] + event_handles,
-        ["Data", "Prediction", "Go Cue", "MO"],
-        None,
-        _legend_ncol(4),
-    )
-    if len(axes) == 2:
-        channel_y = 0.93 if with_suptitle else 0.92
-        style_y = 0.87 if with_suptitle else 0.86
-        return [
-            input_row,
-            (
-                [_line_legend_handle(h) for h, _ in channel_pairs],
-                channel_labels,
-                channel_y,
-                _legend_ncol(len(channel_labels)),
-            ),
-            (
-                style_event_row[0],
-                style_event_row[1],
-                style_y,
-                style_event_row[3],
-            ),
-        ]
-
+    # One item per column so a row never wraps (Hold or MO left alone).
+    input_y = 0.94 if with_suptitle else 0.99
+    channel_y = 0.86 if with_suptitle else 0.91
+    style_y = 0.78 if with_suptitle else 0.83
     return [
-        input_row,
+        (
+            [_line_legend_handle(h) for h in input_handles],
+            input_labels,
+            input_y,
+            max(len(input_labels), 1),
+        ),
         (
             [_line_legend_handle(h) for h, _ in channel_pairs],
             channel_labels,
-            0.93,
-            _legend_ncol(len(channel_labels)),
+            channel_y,
+            max(len(channel_labels), 1),
         ),
         (
-            style_event_row[0],
-            style_event_row[1],
-            0.87,
-            style_event_row[3],
+            [_line_legend_handle(h) for h in style_handles] + event_handles,
+            ["Data", "Prediction", "Go Cue", "MO"],
+            style_y,
+            4,
         ),
     ]
 
@@ -295,12 +266,52 @@ def _grid_tag(tag: str) -> str:
     return tag
 
 
-def _load_rollout_bundle_at_seed(tag: str, seed: int):
-    run_dir = seed_run_dir(_grid_tag(tag), seed)
-    rollout_path = rnn_rollout_checkpoint_path(tag, checkpoint="mse", run_dir=run_dir)
-    if not rollout_path.is_file():
-        raise FileNotFoundError(f"Missing rollout: {rollout_path}")
-    return Rates.from_rollout_npz(tag, rollout_path=rollout_path)
+class _RolloutBundle:
+    """MSE rollout plus the dataset targets it was trained against."""
+
+    def __init__(self, tag: str, seed: int):
+        self.tag = tag
+        run_dir = seed_run_dir(_grid_tag(tag), seed)
+        rollout_path = rnn_rollout_checkpoint_path(tag, checkpoint="mse", run_dir=run_dir)
+        if not rollout_path.is_file():
+            raise FileNotFoundError(f"Missing rollout: {rollout_path}")
+        with np.load(rollout_path) as rollout:
+            self.predictions = np.asarray(rollout["predictions"], dtype=np.float64)
+            self.conditions = np.asarray(rollout["conditions"], dtype=np.int32)
+            self.train_idx = np.asarray(rollout["train_idx"], dtype=np.int32)
+            self.val_idx = np.asarray(rollout["val_idx"], dtype=np.int32)
+        dataset, _stats = build_trial_dataset_for_tag(tag)
+        self.inputs = dataset.inputs.numpy()
+        self.targets = dataset.targets.numpy()
+        self.idx = np.asarray(dataset.trial_idx, dtype=np.int32)
+        if self.predictions.shape[0] != self.targets.shape[0]:
+            raise ValueError(
+                f"{tag}: rollout trials {self.predictions.shape[0]} != "
+                f"dataset trials {self.targets.shape[0]}"
+            )
+
+    def rollout_dict(self, split: str = "all") -> dict[str, np.ndarray]:
+        if split == "all":
+            sel = np.arange(self.conditions.shape[0])
+        elif split == "train":
+            sel = self.train_idx
+        elif split == "val":
+            sel = self.val_idx
+        elif split == "test":
+            sel = self.val_idx
+        else:
+            raise ValueError(f"Unknown split {split!r}")
+        return {
+            "inputs": self.inputs[sel],
+            "targets": self.targets[sel],
+            "predictions": self.predictions[sel],
+            "conditions": self.conditions[sel],
+            "idx": self.idx[sel],
+        }
+
+
+def _load_rollout_bundle_at_seed(tag: str, seed: int) -> _RolloutBundle:
+    return _RolloutBundle(tag, seed)
 
 
 def _try_load_rollout_bundle_at_seed(tag: str, seed: int):
@@ -336,7 +347,7 @@ def plot_single_trial_input_target_pred(
     seed: int = CANONICAL_SEED,
     emg_rollout: str = "require",
     include_emg_panel: bool = True,
-    figure_title: str | None = "auto",
+    figure_title: str | None = None,
     save_path,
     show: bool = False,
 ) -> plt.Figure:
@@ -356,7 +367,9 @@ def plot_single_trial_input_target_pred(
     feature_labels = CUE_FEATURE_LABELS if input_mode == "cue" else None
 
     emg_bundle = None
-    if include_emg_panel:
+    # Published models predict velocity. A matching EMG tag would redraw that
+    # prediction in the EMG panel, so recorded EMG is plotted instead.
+    if include_emg_panel and emg_tag != vel_tag:
         if emg_rollout == "omit":
             emg_bundle = None
         elif emg_rollout == "auto":
@@ -431,6 +444,7 @@ def plot_single_trial_input_target_pred(
             )
         else:
             _plot_emg(axes[1], t, input_ds.targets.numpy()[input_row], None, **plot_kw)
+            axes[1].get_lines()[0].set_label("EMG 1")
     _plot_target_with_pred(
         vel_ax,
         t,
@@ -456,19 +470,7 @@ def plot_single_trial_input_target_pred(
         ax.spines["right"].set_visible(False)
     _add_time_scale(axes[0])
 
-    trial_label = (
-        f"cond {condition_id} trial {trial_pos + 1} (idx {dataset_idx}) | {split}"
-    )
-    if input_mode == "cue":
-        input_label = "cue until go"
-    else:
-        input_label = "short go"
-    panels = "input, EMG+pred, kin+pred" if include_emg_panel else "input, kin+pred"
     title = figure_title
-    if figure_title == "auto":
-        title = (
-            f"{trial_label} | anchor={anchor} | input={input_label} | panels: {panels}"
-        )
     with_suptitle = title is not None
     _stacked_figure_legends(
         fig, _legend_rows_for_axes(axes, with_suptitle=with_suptitle), fontsize=FONTSIZE
@@ -628,22 +630,21 @@ def main() -> None:
         default=EXPERIMENTS_DIR / "fig1_schematics" / "RNN_trials",
         help="Output directory",
     )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="SVG path. Overrides --out-dir and the default filename.",
+    )
     args = parser.parse_args()
 
-    args.out_dir.mkdir(parents=True, exist_ok=True)
     mode_suffix = "_cue" if args.input_mode == "cue" else ""
-    if args.average:
+    if args.out is not None:
+        out = args.out
+    elif args.average:
         out = (
             args.out_dir
             / f"condition_avg_input_target_pred_c{args.condition:02d}{mode_suffix}.svg"
-        )
-        plot_condition_avg_input_target_pred(
-            condition_id=args.condition,
-            split=args.split,
-            input_mode=args.input_mode,
-            seed=args.seed,
-            save_path=out,
-            show=False,
         )
     else:
         suffix = mode_suffix
@@ -653,6 +654,17 @@ def main() -> None:
             args.out_dir
             / f"single_trial_input_target_pred_c{args.condition:02d}_t{args.trial_pos}{suffix}.svg"
         )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if args.average:
+        plot_condition_avg_input_target_pred(
+            condition_id=args.condition,
+            split=args.split,
+            input_mode=args.input_mode,
+            seed=args.seed,
+            save_path=out,
+            show=False,
+        )
+    else:
         plot_single_trial_input_target_pred(
             condition_id=args.condition,
             trial_pos=args.trial_pos,

@@ -20,14 +20,21 @@ from drnn.analysis.jpca import (
 )
 import sys
 
-from drnn.constants import FIG4_JPCA_DIR, RNN_TAGS, rnn_artifact, run_analysis_dir, run_figures_dir
+from drnn.constants import (
+    CANONICAL_SEED,
+    FIG4_JPCA_DIR,
+    RNN_TAGS,
+    rnn_artifact,
+    run_analysis_dir,
+    run_figures_dir,
+)
 from drnn.data.rates import Rates
 
 FIG4_DIR = FIG4_JPCA_DIR
 if str(FIG4_DIR) not in sys.path:
     sys.path.insert(0, str(FIG4_DIR))
 
-from plot_jpca_compare import _jpca_for_compare, plot_jpca_compare  # noqa: E402
+from a_plot_jpca_compare import _jpca_for_column, plot_jpca_compare  # noqa: E402
 
 JPCA_COMPARE_NUM_JPCS = 6
 
@@ -111,7 +118,7 @@ def run_jpca_compare(
         npz_path=npz_path,
     )
     print_jpca_summary(result, title=f"{spec.output_tag} jPCA summary")
-    nkt_result = _jpca_for_compare("nkt", window_ms=window_ms, mode="plot", num_jpcs=JPCA_COMPARE_NUM_JPCS)
+    nkt_result = _jpca_for_column("nkt", seed=CANONICAL_SEED, checkpoint="mse", mode="plot")
     print_jpca_summary(nkt_result, title="Recorded (NKT) jPCA summary")
     plot_jpca_compare({"Recorded": nkt_result, spec.label: result}, save_path=compare_path)
     print(f"Saved {npz_path}")

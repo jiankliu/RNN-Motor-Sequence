@@ -252,17 +252,6 @@ def generate_condition_map(
     return output
 
 
-def write_condition_map(path: Path | None = None, *, dry_run: bool = False) -> Path:
-    """Backward-compatible alias for :func:`generate_condition_map`."""
-    out = path or CONDITION_MAP_PATH
-    return generate_condition_map(output=out, dry_run=dry_run)
-
-
-def generate_condition_map_csv(path: Path | None = None) -> Path:
-    """Alias for :func:`generate_condition_map`."""
-    return generate_condition_map(output=path or CONDITION_MAP_PATH)
-
-
 def _load_trials_npz(path: Path) -> np.lib.npyio.NpzFile:
     if not path.exists():
         raise FileNotFoundError(
