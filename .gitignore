@@ -45,19 +45,15 @@ artifacts/
 !c_outputs/velocity_cue_short_until_go/
 !c_outputs/velocity_cue_short_until_go/seed_0044/
 !c_outputs/velocity_cue_short_until_go/seed_0044/best_velocity_cue_short_until_go.pth
-!c_outputs/velocity_cue_short_until_go/seed_0044/best_cca.pth
 !c_outputs/velocity_pca_short_until_go/
 !c_outputs/velocity_pca_short_until_go/seed_0044/
 !c_outputs/velocity_pca_short_until_go/seed_0044/best_velocity_pca_short_until_go.pth
-!c_outputs/velocity_pca_short_until_go/seed_0044/best_cca.pth
 !c_outputs/velocity_cue_ei_short_until_go/
 !c_outputs/velocity_cue_ei_short_until_go/seed_0044/
 !c_outputs/velocity_cue_ei_short_until_go/seed_0044/best_velocity_cue_ei_short_until_go.pth
-!c_outputs/velocity_cue_ei_short_until_go/seed_0044/best_cca.pth
 !c_outputs/velocity_pca_ei_short_until_go/
 !c_outputs/velocity_pca_ei_short_until_go/seed_0044/
 !c_outputs/velocity_pca_ei_short_until_go/seed_0044/best_velocity_pca_ei_short_until_go.pth
-!c_outputs/velocity_pca_ei_short_until_go/seed_0044/best_cca.pth
 
 # Legacy output folders
 output_pictures_analysing_emgmodel/
