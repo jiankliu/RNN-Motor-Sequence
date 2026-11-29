@@ -33,6 +33,8 @@ a_data/source/behData.mat
 a_data/source/NKT_158.mat
 ```
 
+The repo includes empty placeholder directories for `a_data/source/`, `a_data/behav/`, and `a_data/nkt/`, but not the raw or derived data files themselves.
+
 ## 2. Generate derived datasets
 
 ```bash
@@ -93,13 +95,14 @@ d_experiments/     figure scripts and SVG outputs
 
 ## What git tracks
 
-Source and figure SVGs are tracked. These are not:
+Source code, selected seed-44 checkpoint `.pth` files, and empty `a_data/` placeholders are tracked. These are not:
 
 | Ignored | Why |
 |---------|-----|
-| `a_data/` | MATLAB files and derived arrays |
-| `c_outputs/` | checkpoints, histories, rollouts |
-| `*.npz`, `*.pth` | arrays and weights |
+| raw / derived files under `a_data/` | MATLAB files and generated arrays |
+| most of `c_outputs/` | histories, rollouts, and non-canonical checkpoints |
+| `*.npz` | arrays and rollouts |
+| rendered files under `d_experiments/` | SVG/PNG figures and derived JSON summaries |
 
 ## Methods
 

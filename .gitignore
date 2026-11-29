@@ -16,7 +16,17 @@ remote.sh
 Untitled
 
 # Raw data at repo root (large; share separately via rsync)
-/a_data/
+/a_data/*
+!/a_data/.gitkeep
+!/a_data/source/
+/a_data/source/*
+!/a_data/source/.gitkeep
+!/a_data/behav/
+/a_data/behav/*
+!/a_data/behav/.gitkeep
+!/a_data/nkt/
+/a_data/nkt/*
+!/a_data/nkt/.gitkeep
 *.mat
 
 # Generated run outputs (large; sync separately)
