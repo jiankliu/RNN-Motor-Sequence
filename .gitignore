@@ -1,0 +1,56 @@
+﻿__pycache__/
+.venv/
+.venv-bear/
+venv/
+.DS_Store
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.cursor/
+.claude/
+.pytest_cache/
+
+# Local notes and credentials (do not publish)
+remote.sh
+*.zip
+Untitled
+
+# Raw data at repo root (large; share separately via rsync)
+/a_data/
+*.mat
+
+# Generated run outputs (large; sync separately)
+outputs/
+c_outputs/
+
+# Generated artifacts — skip heavy binaries
+artifacts/
+.tmp_smoke/
+*.egg-info/
+*.pth
+*.pt
+*.npy
+*.npz
+*.log
+
+# Legacy output folders
+output_pictures_analysing_emgmodel/
+output_pictures_kinematics_rnn/
+outputpictures_analysis_data/
+pictures_emgmodel_data_preparation/
+checkpoints/
+checkpointss/
+mycheckpoints/
+1e-4checkpoints/
+1e-4mycheckpoints/
+results_unregularized/
+runs/
+
+# Nested reference repo (separate git history)
+Double_Reach/
+analysis_reproducibility/
+
+# Intermediate analysis dumps and old experiment copies (regenerate from scripts)
+d_experiments/fig7_ei_disruption/data/
+**/archive_scripts/
+**/archive/

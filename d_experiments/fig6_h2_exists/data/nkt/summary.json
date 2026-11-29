@@ -1,0 +1,29 @@
+{
+  "source": "nkt",
+  "methods": {
+    "pooled": {
+      "n_units_total": 118,
+      "n_active": 118,
+      "min_trial_mean_rate": 0.001,
+      "n_trials": 614,
+      "window_s": [
+        -0.4,
+        0.0
+      ],
+      "alpha": 0.05,
+      "pooled": {
+        "frac_significant_raw": 0.6271186440677966,
+        "frac_significant_fdr": 0.5677966101694916,
+        "median_amp2": 0.008940141495230394,
+        "median_delta_adj_r2": 0.009104865256899242,
+        "std_delta_adj_r2": 0.02654910312731214,
+        "median_f_stat": 4.327875650931575
+      },
+      "align": "go",
+      "epoch": "prep",
+      "dr_range": "7-36",
+      "source": "NKT",
+      "method": "Pooled trial-level OLS: reduced = H1(theta1) + H1(theta21); full adds cos(2 theta1), sin(2 theta1); nested F-test with BH-FDR."
+    }
+  }
+}

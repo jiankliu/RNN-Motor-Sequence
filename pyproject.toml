@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drnn"
+version = "0.1.0"
+description = "Regularised recurrent neural networks for double-reach motor tasks"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "pandas",
+    "scikit-learn",
+    "dpca>=1.0.5",
+    "numba", # imported by dPCA
+    "numexpr", # imported by dPCA
+    "torch",
+    "h5py",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[dependency-groups]
+dev = [
+    "ipykernel",
+    "jupyter",
+    "pytest",
+]

@@ -1,0 +1,5 @@
+model,overall_val_mse_mean,overall_val_mse_sd,overall_val_mse_mean_sd
+Cue RNN,0.38,0.36,0.38 ± 0.36
+PCA RNN,0.37,0.36,0.37 ± 0.36
+Cue EI-RNN,0.31,0.30,0.31 ± 0.30
+PCA EI-RNN,0.33,0.29,0.33 ± 0.29

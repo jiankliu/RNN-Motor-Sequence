@@ -1,0 +1,13 @@
+{
+  "model": "velocity_cue_ei_short_until_go",
+  "dr_range": "7-18",
+  "checkpoints": {
+    "mse": {
+      "status": "ok",
+      "n": 50,
+      "mean_joint_accuracy": 0.7001190476190476,
+      "mean_marginals_accuracy": 0.43936507936507935
+    }
+  },
+  "suggested": "mse"
+}

@@ -1,0 +1,13 @@
+{
+  "model": "velocity_pca_short_until_go",
+  "dr_range": "7-18",
+  "checkpoints": {
+    "mse": {
+      "status": "ok",
+      "n": 50,
+      "mean_joint_accuracy": 0.8916269841269842,
+      "mean_marginals_accuracy": 0.6426587301587301
+    }
+  },
+  "suggested": "mse"
+}
